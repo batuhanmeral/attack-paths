@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { NODES } from "./catalog";
 import { canPlace } from "./network";
+import { NODE_LABEL_KEYS, PRESET_IDS } from "./presets";
 import { DEFENSE_IDS, NODE_TYPES, ORG, PROFILE_IDS, type LoadoutId, type Scenario, type TimedIntervention } from "./types";
 
 export const LIMITS = {
@@ -15,7 +16,6 @@ export const LIMITS = {
 } as const;
 
 const id = z.string().regex(/^[A-Za-z0-9_-]{1,40}$/);
-const key = z.string().regex(/^[A-Za-z0-9]{1,24}$/);
 const account = z.string().regex(/^[A-Za-z0-9_:-]{1,48}$/);
 const seed = z.number().int().min(0).max(LIMITS.seed);
 const coordinate = z.number().min(-LIMITS.coordinate).max(LIMITS.coordinate);
@@ -27,7 +27,7 @@ const scenarioSchema = z
   .object({
     version: z.literal(1),
     name: z.string().max(LIMITS.name),
-    nameKey: key.optional(),
+    nameKey: z.enum(PRESET_IDS).optional(),
     profile: z.enum(PROFILE_IDS),
     seed,
     budget: z.number().int().min(0).max(LIMITS.budget),
@@ -37,7 +37,7 @@ const scenarioSchema = z
           id,
           type: z.enum(NODE_TYPES),
           label: z.string().max(LIMITS.label),
-          labelKey: key.optional(),
+          labelKey: z.enum(NODE_LABEL_KEYS).optional(),
           x: coordinate,
           y: coordinate,
           crown: z.boolean(),

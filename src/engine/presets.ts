@@ -240,6 +240,9 @@ const PRESETS: Record<PresetId, PresetSpec> = {
   },
 };
 
+/** Labels that the interface translates. */
+export const NODE_LABEL_KEYS = [...new Set(Object.values(PRESETS).flatMap((spec) => spec.nodes.map(([, , labelKey]) => labelKey)))];
+
 export function buildPreset(id: PresetId): Scenario {
   const spec = PRESETS[id];
   return {

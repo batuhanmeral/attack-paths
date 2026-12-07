@@ -44,6 +44,8 @@ describe("validation", () => {
     ["a target on the internet node", { nodes: shop.nodes.map((n) => ({ ...n, crown: n.id === "net" })) }],
     ["too many nodes", { nodes: Array.from({ length: LIMITS.nodes + 1 }, (_, i) => ({ ...shop.nodes[2]!, id: `n${i}` })) }],
     ["a newer version", { version: 2 }],
+    ["an unknown scenario name", { nameKey: "constructor" }],
+    ["an unknown node name", { nodes: shop.nodes.map((n) => ({ ...n, labelKey: "constructor" })) }],
   ];
 
   it.each(broken)("rejects %s", (_name, change) => {
