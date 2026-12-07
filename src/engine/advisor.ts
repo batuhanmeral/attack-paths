@@ -26,6 +26,7 @@ export interface Plan {
   placements: Placement[];
   startRate: number;
   breachRate: number;
+  loss: number;
 }
 
 export interface AdvisorOptions {
@@ -133,7 +134,8 @@ export async function recommend(
     const list = shortlist(scenario, placements, current, left, 18);
     if (list.length === 0) break;
     const reference = lossOf(current);
-    const scouted = await rank(list, scoutRuns, reference);
+    // Candidates and reference must share the same runs, or luck decides who is measured further.
+    const scouted = await rank(list, scoutRuns, lossOf(await evaluate(placements, scoutRuns)));
     const [best] = await rank(scouted.slice(0, 5).map((c) => c.placement), finalRuns, reference);
     if (!best || best.gain < 0.004) break;
 
@@ -144,5 +146,58 @@ export async function recommend(
     current = best.result;
   }
   onProgress?.(1);
-  return { suggestions, placements, startRate, breachRate: breachRateOf(current) };
+  return { suggestions, placements, startRate, breachRate: breachRateOf(current), loss: lossOf(current) };
+}
+
+/** Defenses that do little alone but multiply the worth of others. Greedy search never opens with them. */
+const OPENINGS: readonly Placement[] = [
+  { defense: "soc", at: ORG },
+  { defense: "pam", at: ORG },
+];
+
+/**
+ * Best loadout for the whole budget. Runs the greedy search from several
+ * openings, compares it with `known` plans and keeps the least loss.
+ */
+export async function planFromScratch(
+  scenario: Scenario,
+  budget: number,
+  evaluate: Evaluate,
+  known: Plan[] = [],
+  options: Partial<AdvisorOptions> = {},
+): Promise<Plan> {
+  const { finalRuns, onProgress } = { ...ADVISOR_DEFAULTS, ...options };
+  const starts = [[], ...OPENINGS.filter((p) => DEFENSES[p.defense].cost <= budget).map((p) => [p])];
+  const shares = starts.map(() => 0);
+  const plans = await Promise.all(
+    starts.map((start, i) =>
+      recommend(scenario, start, budget, evaluate, {
+        ...options,
+        onProgress: (share) => {
+          shares[i] = share;
+          onProgress?.(shares.reduce((a, b) => a + b, 0) / shares.length);
+        },
+      }),
+    ),
+  );
+  const affordable = [...plans, ...known].filter((p) => placementCost(p.placements) <= budget);
+  const best = affordable.reduce((a, b) => (b.loss < a.loss ? b : a));
+
+  // Measures every prefix, so the list shows what each addition brings.
+  const prefixes = await Promise.all(
+    Array.from({ length: best.placements.length + 1 }, (_, n) => evaluate(best.placements.slice(0, n), finalRuns)),
+  );
+  const rates = prefixes.map(breachRateOf);
+  return {
+    placements: best.placements,
+    suggestions: best.placements.map((placement, i) => ({
+      placement,
+      cost: DEFENSES[placement.defense].cost,
+      before: rates[i]!,
+      after: rates[i + 1]!,
+    })),
+    startRate: rates[0]!,
+    breachRate: rates.at(-1)!,
+    loss: best.loss,
+  };
 }

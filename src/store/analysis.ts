@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import { contributions, recommend, type Contribution, type Evaluate, type Plan } from "@/engine/advisor";
+import { contributions, planFromScratch, recommend, type Contribution, type Evaluate, type Plan } from "@/engine/advisor";
 import type { BatchResult } from "@/engine/montecarlo";
 import type { LoadoutId, Placement, Scenario } from "@/engine/types";
 import { simulationKey } from "@/lib/simulation-key";
@@ -93,7 +93,7 @@ export const useAnalysis = create<AnalysisState>()((set, get) => {
         const add = await recommend(scenario, placed, scenario.budget, evaluate, {
           onProgress: (share) => progress(signal, 0.25 + share * 0.25),
         });
-        const fresh = await recommend(scenario, [], scenario.budget, evaluate, {
+        const fresh = await planFromScratch(scenario, scenario.budget, evaluate, [add], {
           onProgress: (share) => progress(signal, 0.5 + share * 0.5),
         });
         return {

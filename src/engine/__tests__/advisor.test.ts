@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { contributions, openPlacements, recommend, type Evaluate } from "../advisor";
+import { contributions, openPlacements, planFromScratch, recommend, type Evaluate } from "../advisor";
 import { runBatch } from "../montecarlo";
 import { canPlace, placementCost, samePlacement } from "../network";
 import { buildPreset } from "../presets";
@@ -22,6 +22,17 @@ describe("advisor", () => {
     expect(plan.suggestions.length).toBeGreaterThan(1);
     expect(placementCost(plan.placements)).toBeLessThanOrEqual(10);
     expect(plan.breachRate).toBeLessThan(plan.startRate - 0.3);
+  });
+
+  it("never plans worse from scratch than by adding to an existing loadout", { timeout: 30_000 }, async () => {
+    // The guarantee holds for any number of runs, so few are enough.
+    const options = { scoutRuns: 15, finalRuns: 60, maxPicks: 6 };
+    const add = await recommend(agency, agency.loadouts.A, agency.budget, evaluate, options);
+    const fresh = await planFromScratch(agency, agency.budget, evaluate, [add], options);
+    expect(fresh.loss).toBeLessThanOrEqual(add.loss);
+    expect(placementCost(fresh.placements)).toBeLessThanOrEqual(agency.budget);
+    expect(fresh.suggestions.map((s) => s.placement)).toEqual(fresh.placements);
+    expect(fresh.suggestions.at(-1)!.after).toBe(fresh.breachRate);
   });
 
   it("suggests nothing without money", async () => {

@@ -217,7 +217,7 @@ export const DEFENSES: Record<DefenseId, DefenseSpec> = {
   },
   soc: {
     scope: "org",
-    cost: 6,
+    cost: 8,
     prevents: {},
     detects: {},
   },
@@ -351,7 +351,7 @@ export const PROFILES: Record<ProfileId, ProfileSpec> = {
 
 /** Response parameters with and without the round-the-clock SOC defense. */
 export const SOC = {
-  staffed: { triageMinutes: 25, accuracy: 0.92, restoreMinutes: 12 * 60, cleansPersistence: true },
+  staffed: { triageMinutes: 40, accuracy: 0.88, restoreMinutes: 12 * 60, cleansPersistence: true },
   unstaffed: { triageMinutes: 360, accuracy: 0.6, restoreMinutes: 24 * 60, cleansPersistence: false },
   /** An event log on the affected node speeds up and sharpens triage. */
   loggingSpeed: 0.7,
