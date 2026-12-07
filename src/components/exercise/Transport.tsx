@@ -17,7 +17,7 @@ function dwell(state: SimState, fog: boolean): number {
   return last?.kind === "attempt" || last?.kind === "aborted" || last?.kind === "evicted" ? 1300 : 420;
 }
 
-const MARKS: Record<FrameMark, string> = { won: "bg-hostile", failed: "bg-ink-3/60", alert: "bg-suspect-fill", none: "bg-transparent" };
+const MARKS: Record<FrameMark, string> = { won: "bg-hostile", failed: "bg-ink-3/60", alert: "bg-alert", none: "bg-transparent" };
 
 export function Transport() {
   const t = useTranslations("exercise");

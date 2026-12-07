@@ -8,6 +8,8 @@
     "seeAssumptions": "See the assumptions",
     "otherLanguage": "Türkçe",
     "switchLanguage": "Switch the interface to Turkish",
+    "toLight": "Switch to the light theme",
+    "toDark": "Switch to the dark theme",
     "skip": "Skip to the workspace"
   },
   "tabs": { "label": "Sections", "build": "Build", "exercise": "Exercise", "analysis": "Analysis", "report": "Report" },

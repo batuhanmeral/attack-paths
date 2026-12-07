@@ -7,6 +7,7 @@ import { useApp, type View } from "@/store/app";
 import { FileButtons } from "./dialogs/FileButtons";
 import { ScenarioButton } from "./dialogs/ScenarioDialog";
 import { ShareButton } from "./dialogs/ShareDialog";
+import { ThemeButton } from "./ThemeButton";
 
 const VIEWS: View[] = ["build", "exercise", "analysis", "report"];
 
@@ -56,6 +57,7 @@ export function Header() {
         <a className="btn btn-quiet" href={LOCALE_PATH[other]} lang={other} title={t("app.switchLanguage")}>
           {t("app.otherLanguage")}
         </a>
+        <ThemeButton />
       </div>
     </header>
   );

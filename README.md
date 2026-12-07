@@ -2,7 +2,7 @@
 
 An attack path and defense simulator that runs in the browser. Build a company network, spend a limited budget on defenses, then watch a simulated attacker work through it and see which defense made the difference, and why.
 
-The interface is in Turkish at `/` and in English at `/en/`.
+The interface is in Turkish at `/` and in English at `/en/`. It opens in a dark theme, and a button in the header switches to a light one.
 
 > All probabilities are teaching assumptions, not measured data. The attacks are abstract: technique names come from MITRE ATT&CK 20.1, and the project contains no exploit, payload or network scan.
 

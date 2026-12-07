@@ -8,6 +8,8 @@
     "seeAssumptions": "Varsayımları gör",
     "otherLanguage": "English",
     "switchLanguage": "Arayüzü İngilizceye çevir",
+    "toLight": "Aydınlık temaya geç",
+    "toDark": "Karanlık temaya geç",
     "skip": "Çalışma alanına geç"
   },
   "tabs": { "label": "Bölümler", "build": "Kur", "exercise": "Tatbikat", "analysis": "Analiz", "report": "Rapor" },

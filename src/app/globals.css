@@ -4,27 +4,32 @@
 /*
  * The interface is a wargame map. Colors carry meaning first: blue is ours,
  * red is held by the attacker, yellow is unknown. Shapes repeat the meaning.
+ *
+ * Each color is a light and a dark value; the color scheme of <html> picks one.
  */
 @theme {
   --color-*: initial;
-  --color-map: #dce6dc;
-  --color-map-line: #c9d6ca;
-  --color-paper: #f5f8f3;
-  --color-raised: #ffffff;
-  --color-line: #c0cdc4;
-  --color-ink: #17292f;
-  --color-ink-2: #42555b;
-  --color-ink-3: #596c71;
-  --color-friend: #1f5f9e;
-  --color-friend-fill: #b7d6ea;
-  --color-hostile: #b3262e;
-  --color-hostile-fill: #f4aca5;
-  --color-suspect: #775500;
-  --color-suspect-fill: #f5dc6b;
-  --color-idle: #56656a;
-  --color-idle-fill: #dfe5e0;
-  --color-restored: #b5791c;
-  --color-gaveup: #93a29b;
+  --color-map: light-dark(#e1e2e5, #1c1e22);
+  --color-map-line: light-dark(#cfd1d5, #292c31);
+  --color-paper: light-dark(#f8f8f9, #24272c);
+  --color-raised: light-dark(#ffffff, #2f3339);
+  --color-line: light-dark(#c6c8cd, #454a52);
+  --color-ink: light-dark(#1f2126, #eceef1);
+  --color-ink-2: light-dark(#4a4d55, #bcc0c8);
+  --color-ink-3: light-dark(#5f626b, #9da2ac);
+  --color-friend: light-dark(#2458a6, #82b9f5);
+  --color-friend-fill: light-dark(#b9d0f0, #254e80);
+  --color-hostile: light-dark(#b4232a, #ff8880);
+  --color-hostile-fill: light-dark(#f5aba6, #7b2c2c);
+  --color-suspect: light-dark(#745300, #edc84c);
+  --color-suspect-fill: light-dark(#f4d963, #635016);
+  --color-idle: light-dark(#5d6068, #a3a8b1);
+  --color-idle-fill: light-dark(#e6e7ea, #393d44);
+  --color-restored: light-dark(#c08222, #dda14a);
+  --color-gaveup: light-dark(#979aa2, #9196a0);
+  /* Alert marks without text on them, and text on the amber and grey marks. */
+  --color-alert: light-dark(#f4d963, #edc84c);
+  --color-on-mark: #1f2126;
 
   --font-sans: var(--font-body), system-ui, sans-serif;
   --font-map: var(--font-condensed), var(--font-body), system-ui, sans-serif;
@@ -45,9 +50,12 @@
 
 @layer base {
   html {
-    color-scheme: light;
+    color-scheme: dark;
     background: var(--color-paper);
     color: var(--color-ink);
+  }
+  html[data-theme="light"] {
+    color-scheme: light;
   }
   body {
     font-family: var(--font-sans);
@@ -80,7 +88,7 @@
     color: inherit;
   }
   dialog::backdrop {
-    background: rgb(23 41 47 / 0.45);
+    background: rgb(0 0 0 / 0.5);
   }
 }
 
@@ -113,7 +121,7 @@
     color: var(--color-paper);
   }
   .btn-main:hover:not(:disabled) {
-    background: #26414a;
+    background: color-mix(in srgb, var(--color-ink) 85%, var(--color-paper));
   }
   .btn-main:disabled {
     border-color: var(--color-line);
@@ -124,7 +132,7 @@
   }
   .btn-quiet:hover:not(:disabled) {
     border-color: transparent;
-    background: rgb(23 41 47 / 0.08);
+    background: color-mix(in srgb, var(--color-ink) 8%, transparent);
   }
   .btn-small {
     min-height: 1.65rem;
@@ -176,6 +184,17 @@
 }
 
 /* Map */
+
+/* React Flow sets its own scheme, which would ignore the chosen theme. */
+.react-flow.light {
+  color-scheme: inherit;
+}
+.react-flow .react-flow__attribution {
+  background: none;
+}
+.react-flow .react-flow__attribution a {
+  color: var(--color-ink-3);
+}
 
 .react-flow__node:focus-visible,
 .react-flow__edge:focus-visible {
@@ -249,6 +268,9 @@
 }
 
 @media print {
+  html:root {
+    color-scheme: light;
+  }
   .no-print {
     display: none !important;
   }

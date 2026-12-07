@@ -7,9 +7,9 @@ import type { Labels } from "@/lib/labels";
 
 const FILL: Record<Outcome, string> = {
   breach: "bg-hostile text-raised",
-  mitigated: "bg-restored text-ink",
+  mitigated: "bg-restored text-on-mark",
   contained: "bg-friend text-raised",
-  repelled: "bg-gaveup text-ink",
+  repelled: "bg-gaveup text-on-mark",
 };
 
 export function OutcomeLegend() {
