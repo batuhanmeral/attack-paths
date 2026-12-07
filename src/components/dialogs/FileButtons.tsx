@@ -19,7 +19,7 @@ export function FileButtons() {
     const url = URL.createObjectURL(new Blob([serializeDocument(currentDocument(true), true)], { type: "application/json" }));
     const link = document.createElement("a");
     link.href = url;
-    link.download = "chokepoint.json";
+    link.download = "attack-paths.json";
     link.click();
     URL.revokeObjectURL(url);
   };

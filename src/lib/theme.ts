@@ -1,6 +1,6 @@
 export type Theme = "light" | "dark";
 
-const THEME_KEY = "chokepoint.theme";
+const THEME_KEY = "attack-paths.theme";
 
 /** Browser bar colors, the same as the paper color of each theme. */
 export const THEME_COLORS: Record<Theme, string> = { light: "#f8f8f9", dark: "#24272c" };

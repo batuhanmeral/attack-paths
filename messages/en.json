@@ -1,6 +1,6 @@
 {
   "app": {
-    "name": "Chokepoint",
+    "name": "Attack Paths",
     "tagline": "Attack path and defense simulator",
     "description": "Build a company network, defend it on a limited budget and watch where a simulated attacker gets through and where it stops.",
     "loading": "Opening the map",
@@ -438,7 +438,7 @@
   "file": {
     "imported": "Scenario opened.",
     "syntax": "This content could not be read. Check that the file or link is complete.",
-    "schema": "This is not a Chokepoint scenario, or it is damaged. Problem at: {detail}",
+    "schema": "This is not an Attack Paths scenario, or it is damaged. Problem at: {detail}",
     "size": "The scenario is too large. The limit is 512 KB."
   },
   "assumptions": {
@@ -462,5 +462,5 @@
     "backupText": "An encrypted target comes back with {immutable}% probability from an immutable backup, and with {server}% from a backup server that was not wiped.",
     "noiseText": "Each attacker step brings a false alarm with at least {rate}% probability. More sensors raise that rate."
   },
-  "notFound": { "title": "This page is not on the map", "back": "Back to Chokepoint" }
+  "notFound": { "title": "This page is not on the map", "back": "Back to Attack Paths" }
 }

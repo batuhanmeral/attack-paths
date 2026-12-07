@@ -7,8 +7,8 @@ import type { LoadoutId } from "@/engine/types";
 import { isCurrent } from "@/lib/exercise";
 import { useApp, type View } from "@/store/app";
 
-const DOCUMENT_KEY = "chokepoint.document";
-const UI_KEY = "chokepoint.ui";
+const DOCUMENT_KEY = "attack-paths.document";
+const UI_KEY = "attack-paths.ui";
 export const LINK_PREFIX = "#s=";
 
 interface SavedUi {

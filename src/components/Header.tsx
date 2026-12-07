@@ -22,13 +22,16 @@ export function Header() {
   return (
     <header className="no-print flex flex-wrap items-end gap-x-6 gap-y-1 border-b border-ink-3 bg-paper px-4 pt-2">
       <div className="flex items-center gap-3 self-center pb-2">
-        <h1 className="flex items-center gap-2 text-xl leading-none font-extrabold">
+        <div className="flex items-center gap-2">
           <svg viewBox="0 0 32 32" width={26} height={26} aria-hidden>
             <rect x={2} y={8} width={19} height={16} fill="var(--color-friend-fill)" stroke="var(--color-friend)" strokeWidth={2.5} />
             <path d="M20 5l10 11-10 11-10-11z" fill="var(--color-hostile-fill)" stroke="var(--color-hostile)" strokeWidth={2.5} strokeLinejoin="round" />
           </svg>
-          {t("app.name")}
-        </h1>
+          <div>
+            <h1 className="text-xl leading-none font-extrabold">{t("app.name")}</h1>
+            <p className="mt-0.5 text-xs leading-none text-ink-3 lg:max-xl:hidden">{t("app.tagline")}</p>
+          </div>
+        </div>
         <ScenarioButton name={scenarioName} />
       </div>
       <nav aria-label={t("tabs.label")} className="max-sm:order-3 max-sm:w-full">

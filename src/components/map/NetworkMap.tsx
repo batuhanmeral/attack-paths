@@ -31,7 +31,7 @@ const nodeTypes = { unit: UnitNode };
 const edgeTypes = { link: LinkEdge };
 
 /** Drag-and-drop payload type of the node palette. */
-export const NODE_MIME = "application/x-chokepoint-node";
+export const NODE_MIME = "application/x-attack-paths-node";
 
 const FIT = { padding: "6%", maxZoom: 1.25 } as const;
 

@@ -1,6 +1,6 @@
 {
   "app": {
-    "name": "Chokepoint",
+    "name": "Attack Paths",
     "tagline": "Saldırı yolu ve savunma simülatörü",
     "description": "Bir şirket ağı kur, sınırlı bütçeyle savun ve simüle bir saldırganın nerede durduğunu, nerede geçtiğini izle.",
     "loading": "Harita açılıyor",
@@ -438,7 +438,7 @@
   "file": {
     "imported": "Senaryo açıldı.",
     "syntax": "Bu içerik okunamadı. Dosyanın ya da linkin eksiksiz olduğunu kontrol et.",
-    "schema": "Bu bir Chokepoint senaryosu değil ya da bozulmuş. Sorunlu yer: {detail}",
+    "schema": "Bu bir Attack Paths senaryosu değil ya da bozulmuş. Sorunlu yer: {detail}",
     "size": "Senaryo çok büyük. En fazla 512 KB açılabilir."
   },
   "assumptions": {
@@ -462,5 +462,5 @@
     "backupText": "Şifrelenen hedef, değişmez yedekle %{immutable} olasılıkla, silinmemiş bir yedek sunucusuyla %{server} olasılıkla geri döner.",
     "noiseText": "Her saldırgan adımında en az %{rate} olasılıkla yanlış alarm çıkar. Sensör sayısı arttıkça bu oran da artar."
   },
-  "notFound": { "title": "Bu sayfa haritada yok", "back": "Chokepoint'e dön" }
+  "notFound": { "title": "Bu sayfa haritada yok", "back": "Attack Paths'e dön" }
 }
