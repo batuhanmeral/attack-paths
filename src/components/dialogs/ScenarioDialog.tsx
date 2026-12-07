@@ -14,7 +14,7 @@ export function ScenarioButton({ name }: { name: string }) {
   const [open, setOpen] = useState(false);
   return (
     <>
-      <button type="button" className="btn max-w-60" onClick={() => setOpen(true)} title={t("scenarios")}>
+      <button type="button" className="btn max-w-60 min-w-0" onClick={() => setOpen(true)} title={t("scenarios")}>
         <span className="truncate">{name}</span>
         <svg viewBox="0 0 12 12" width={10} height={10} fill="none" stroke="currentColor" strokeWidth={2} aria-hidden>
           <path d="M2 4l4 4 4-4" />
