@@ -1,0 +1,269 @@
+@import "tailwindcss";
+@import "@xyflow/react/dist/base.css";
+
+/*
+ * The interface is a wargame map. Colors carry meaning first: blue is ours,
+ * red is held by the attacker, yellow is unknown. Shapes repeat the meaning.
+ */
+@theme {
+  --color-*: initial;
+  --color-map: #dce6dc;
+  --color-map-line: #c9d6ca;
+  --color-paper: #f5f8f3;
+  --color-raised: #ffffff;
+  --color-line: #c0cdc4;
+  --color-ink: #17292f;
+  --color-ink-2: #42555b;
+  --color-ink-3: #596c71;
+  --color-friend: #1f5f9e;
+  --color-friend-fill: #b7d6ea;
+  --color-hostile: #b3262e;
+  --color-hostile-fill: #f4aca5;
+  --color-suspect: #775500;
+  --color-suspect-fill: #f5dc6b;
+  --color-idle: #56656a;
+  --color-idle-fill: #dfe5e0;
+  --color-restored: #b5791c;
+  --color-gaveup: #93a29b;
+
+  --font-sans: var(--font-body), system-ui, sans-serif;
+  --font-map: var(--font-condensed), var(--font-body), system-ui, sans-serif;
+
+  --text-xs: 0.78rem;
+  --text-xs--line-height: 1.35;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.4;
+  --text-base: 0.97rem;
+  --text-base--line-height: 1.5;
+  --text-lg: 1.14rem;
+  --text-lg--line-height: 1.35;
+  --text-xl: 1.5rem;
+  --text-xl--line-height: 1.2;
+  --text-2xl: 2.1rem;
+  --text-2xl--line-height: 1.1;
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+    background: var(--color-paper);
+    color: var(--color-ink);
+  }
+  body {
+    font-family: var(--font-sans);
+    font-size: var(--text-sm);
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-map);
+    font-weight: 700;
+    text-wrap: balance;
+  }
+  button,
+  select,
+  summary,
+  label:has(input) {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+  dialog {
+    margin: auto;
+    color: inherit;
+  }
+  dialog::backdrop {
+    background: rgb(23 41 47 / 0.45);
+  }
+}
+
+@layer components {
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    min-height: 2rem;
+    padding: 0.25rem 0.7rem;
+    border: 1px solid var(--color-line);
+    border-radius: 3px;
+    background: var(--color-raised);
+    color: var(--color-ink);
+    font-weight: 600;
+    text-align: center;
+  }
+  .btn:hover:not(:disabled) {
+    border-color: var(--color-ink-3);
+  }
+  .btn:disabled {
+    background: transparent;
+    color: var(--color-ink-3);
+    opacity: 0.75;
+  }
+  .btn-main {
+    border-color: var(--color-ink);
+    background: var(--color-ink);
+    color: var(--color-paper);
+  }
+  .btn-main:hover:not(:disabled) {
+    background: #26414a;
+  }
+  .btn-main:disabled {
+    border-color: var(--color-line);
+  }
+  .btn-quiet {
+    border-color: transparent;
+    background: transparent;
+  }
+  .btn-quiet:hover:not(:disabled) {
+    border-color: transparent;
+    background: rgb(23 41 47 / 0.08);
+  }
+  .btn-small {
+    min-height: 1.65rem;
+    padding: 0.1rem 0.5rem;
+    font-size: var(--text-xs);
+  }
+  .field {
+    min-height: 2rem;
+    width: 100%;
+    padding: 0.25rem 0.5rem;
+    border: 1px solid var(--color-line);
+    border-radius: 3px;
+    background: var(--color-raised);
+  }
+  .heading {
+    font-family: var(--font-map);
+    font-size: var(--text-lg);
+    font-weight: 700;
+    line-height: 1.25;
+  }
+  .hint {
+    color: var(--color-ink-3);
+    font-size: var(--text-xs);
+    line-height: 1.4;
+  }
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .data-table th,
+  .data-table td {
+    padding: 0.4rem 0.75rem 0.4rem 0;
+    border-bottom: 1px solid var(--color-line);
+    text-align: left;
+    vertical-align: top;
+  }
+  .data-table thead th {
+    color: var(--color-ink-3);
+    font-weight: 600;
+  }
+  .data-table tbody th {
+    font-weight: 500;
+  }
+  .data-table .num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+}
+
+/* Map */
+
+.react-flow__node:focus-visible,
+.react-flow__edge:focus-visible {
+  outline: none;
+}
+.react-flow__node:focus-visible .unit-focus,
+.react-flow__edge:focus-visible .link-halo {
+  opacity: 1;
+}
+.react-flow__handle.unit-handle {
+  top: 100%;
+  right: 4px;
+  left: auto;
+  bottom: auto;
+  width: 13px;
+  height: 13px;
+  transform: translate(50%, -70%);
+  border: 2px solid var(--color-raised);
+  border-radius: 50%;
+  background: var(--color-ink);
+  opacity: 0;
+  transition: opacity 120ms;
+}
+.react-flow__handle.unit-handle::after {
+  position: absolute;
+  inset: -9px;
+  content: "";
+}
+.react-flow__node:is(:hover, .selected, :focus-within) .unit-handle,
+.react-flow.connecting .unit-handle {
+  opacity: 1;
+}
+@media (hover: none) {
+  .react-flow__handle.unit-handle {
+    opacity: 1;
+  }
+}
+
+.unit-label {
+  text-shadow:
+    0 0 3px var(--color-map),
+    0 0 3px var(--color-map),
+    0 0 5px var(--color-map),
+    0 0 5px var(--color-map);
+}
+
+@keyframes advance {
+  to {
+    stroke-dashoffset: -28;
+  }
+}
+@keyframes probe {
+  50% {
+    opacity: 0.25;
+  }
+}
+.attack-moving {
+  animation: advance 0.8s linear infinite;
+}
+.attack-probing {
+  animation: probe 1.1s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  html,
+  body,
+  .print-flow {
+    display: block !important;
+    height: auto !important;
+    overflow: visible !important;
+    background: none !important;
+  }
+  section {
+    break-inside: avoid-page;
+  }
+  * {
+    print-color-adjust: exact;
+  }
+}

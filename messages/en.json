@@ -239,11 +239,12 @@
   },
   "problem": {
     "noTarget": "The attacker has no target. Select a node and mark it as the target.",
-    "noInternet": "There is no internet on the map. This attacker comes from outside, so add an internet node.",
+    "noInternet": "There is no internet on the map. The attacker needs it to get in or to move data out. Add an internet node.",
     "noHosts": "There is no machine to compromise. Add a workstation or a server.",
     "goBuild": "Back to Build"
   },
   "exercise": {
+    "target": "Target: {name}",
     "play": "Play",
     "pause": "Pause",
     "forward": "One step forward",
@@ -273,7 +274,7 @@
     "chance": "Chance of success {p}%",
     "chanceDetect": "Chance of being noticed {p}%",
     "gained": "Account gained: {accounts}",
-    "route": "{from} towards {to}",
+    "route": "From {from} towards {to}",
     "at": "On {node}",
     "details": "Show the math",
     "base": "Base probability",
@@ -298,7 +299,7 @@
     "recon": "Earlier reconnaissance",
     "account": "The account used",
     "firewall": "Crossing a firewall",
-    "defense": "{name}, {place}",
+    "defense": "{name} ({place})",
     "org": "organization-wide"
   },
   "soc": {
@@ -316,6 +317,7 @@
     "isolate": "Isolate",
     "isolateNamed": "Isolate {name}",
     "reconnect": "Reconnect",
+    "cleaning": "Cleanup ends: {time}. Reconnect earlier and the attacker is back.",
     "reconnectNamed": "Reconnect {name}",
     "disable": "Disable account",
     "disableNamed": "Disable: {name}",
@@ -419,7 +421,7 @@
     "applied": "Loadout {id} updated.",
     "compute": "Run the analysis",
     "computing": "Working, {percent}%",
-    "where": "{defense}, {place}"
+    "where": "{defense} ({place})"
   },
   "share": {
     "title": "Share the scenario",

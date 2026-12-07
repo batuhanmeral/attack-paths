@@ -239,11 +239,12 @@
   },
   "problem": {
     "noTarget": "Saldırganın hedefi yok. Bir düğüm seçip hedef olarak işaretle.",
-    "noInternet": "Haritada internet yok. Bu saldırgan dışarıdan gelir, bir internet düğümü ekle.",
+    "noInternet": "Haritada internet yok. Saldırgan içeri girmek ya da veriyi çıkarmak için onu kullanır. Bir internet düğümü ekle.",
     "noHosts": "Ele geçirilebilecek bir makine yok. Bir çalışan bilgisayarı ya da sunucu ekle.",
     "goBuild": "Kur bölümüne dön"
   },
   "exercise": {
+    "target": "Hedef: {name}",
     "play": "Oynat",
     "pause": "Duraklat",
     "forward": "Bir adım ileri",
@@ -273,7 +274,7 @@
     "chance": "Başarı olasılığı %{p}",
     "chanceDetect": "Fark edilme olasılığı %{p}",
     "gained": "Ele geçen hesap: {accounts}",
-    "route": "{from}, {to} yönünde",
+    "route": "{from} üzerinden {to} yönünde",
     "at": "{node} üzerinde",
     "details": "Hesabı göster",
     "base": "Taban olasılık",
@@ -298,7 +299,7 @@
     "recon": "Önceki keşif",
     "account": "Kullanılan hesap",
     "firewall": "Firewall geçişi",
-    "defense": "{name}, {place}",
+    "defense": "{name} ({place})",
     "org": "kurum geneli"
   },
   "soc": {
@@ -316,6 +317,7 @@
     "isolate": "İzole et",
     "isolateNamed": "{name} makinesini izole et",
     "reconnect": "Geri bağla",
+    "cleaning": "Temizliğin bitişi: {time}. Erken bağlarsan saldırgan geri gelir.",
     "reconnectNamed": "{name} makinesini geri bağla",
     "disable": "Hesabı kapat",
     "disableNamed": "{name}: kapat",
@@ -406,8 +408,8 @@
     "contributionIntro": "Her savunma tek tek çıkarılıp ihlal oranının ne kadar arttığı ölçülür.",
     "contributionNone": "Bu kurulumda savunma yok.",
     "contributionNoise": "Sıfıra yakın değerler ölçüm payı içindedir. O savunma bu saldırgana karşı bir fark yaratmıyor olabilir.",
-    "blocked": "{n} adım durdurdu",
-    "spotted": "{n} adım yakaladı",
+    "blocked": "{n, number} adım durdurdu",
+    "spotted": "{n, number} adım yakaladı",
     "advice": "Bütçeye göre öneriler",
     "adviceAdd": "Kalan {left} puanla eklenecekler",
     "adviceAddNone": "Kalan bütçeyle ihlali belirgin düşüren bir ekleme bulunamadı.",
@@ -419,7 +421,7 @@
     "applied": "Kurulum {id} güncellendi.",
     "compute": "Analizi hesapla",
     "computing": "Hesaplanıyor, %{percent}",
-    "where": "{defense}, {place}"
+    "where": "{defense} ({place})"
   },
   "share": {
     "title": "Senaryoyu paylaş",
