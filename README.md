@@ -1,4 +1,4 @@
-# Tatbikat
+# Chokepoint
 
 An attack path and defense simulator that runs in the browser. Build a company network, spend a limited budget on defenses, then watch a simulated attacker work through it and see which defense made the difference, and why.
 

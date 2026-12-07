@@ -7,8 +7,8 @@ import type { LoadoutId } from "@/engine/types";
 import { isCurrent } from "@/lib/exercise";
 import { useApp, type View } from "@/store/app";
 
-const DOCUMENT_KEY = "tatbikat.document";
-const UI_KEY = "tatbikat.ui";
+const DOCUMENT_KEY = "chokepoint.document";
+const UI_KEY = "chokepoint.ui";
 export const LINK_PREFIX = "#s=";
 
 interface SavedUi {
