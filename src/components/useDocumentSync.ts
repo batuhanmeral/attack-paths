@@ -4,31 +4,48 @@ import { useEffect } from "react";
 import { decodeDocument } from "@/engine/codec";
 import { DocumentError, parseDocument, serializeDocument, type SharedDocument } from "@/engine/scenario";
 import type { LoadoutId } from "@/engine/types";
-import { isCurrent } from "@/lib/exercise";
-import { useApp, type View } from "@/store/app";
+import { mergeKept } from "@/lib/kept";
+import { documentOf, isOwn, useApp, type View } from "@/store/app";
 
 const DOCUMENT_KEY = "attack-paths.document";
 const UI_KEY = "attack-paths.ui";
+const KEPT_KEY = "attack-paths.kept";
 export const LINK_PREFIX = "#s=";
 
 interface SavedUi {
   view: View;
   loadout: LoadoutId;
   cursor: number;
+  /** The network came from a link and was not changed since. */
+  shared: boolean;
 }
 
-export function currentDocument(withExercise: boolean): SharedDocument {
-  const { scenario, recording } = useApp.getState();
-  if (!withExercise || !recording || !isCurrent(recording, scenario)) return { scenario };
-  const { loadout, seed, autopilot, interventions } = recording;
-  return { scenario, exercise: { loadout, seed, autopilot, interventions } };
+/** The list as this tab last read or wrote it. */
+let savedKept: SharedDocument[] = [];
+
+function readKept(): SharedDocument[] {
+  try {
+    const items = JSON.parse(localStorage.getItem(KEPT_KEY) ?? "[]") as unknown[];
+    return items.map((item) => parseDocument(JSON.stringify(item)));
+  } catch {
+    // Written by another version of the app, or edited by hand.
+    return [];
+  }
 }
 
 function save() {
-  const { view, loadout, recording } = useApp.getState();
-  const ui: SavedUi = { view, loadout, cursor: recording?.cursor ?? 0 };
+  const state = useApp.getState();
+  const { view, loadout, recording, kept } = state;
+  const ui: SavedUi = { view, loadout, cursor: recording?.cursor ?? 0, shared: !isOwn(state) };
   try {
-    localStorage.setItem(DOCUMENT_KEY, serializeDocument(currentDocument(true)));
+    // First, so that a full storage never replaces a network that could not be kept.
+    if (kept !== savedKept) {
+      const merged = mergeKept(kept, readKept());
+      localStorage.setItem(KEPT_KEY, JSON.stringify(merged));
+      savedKept = merged;
+      useApp.setState({ kept: merged });
+    }
+    localStorage.setItem(DOCUMENT_KEY, serializeDocument(documentOf(state)));
     localStorage.setItem(UI_KEY, JSON.stringify(ui));
   } catch {
     // Storage can be full or forbidden. The app works without it.
@@ -46,7 +63,7 @@ function restore() {
       loadout: ui.loadout === "B" ? "B" : "A",
       cursor: Number.isInteger(ui.cursor) ? ui.cursor : 0,
     });
-    useApp.setState({ past: [], future: [] });
+    useApp.setState((s) => ({ past: [], future: [], shared: ui.shared === true ? documentOf(s) : null }));
   } catch {
     // Written by another version of the app, or edited by hand: start fresh.
     localStorage.removeItem(DOCUMENT_KEY);
@@ -58,10 +75,9 @@ async function openLink(): Promise<void> {
   if (!hash.startsWith(LINK_PREFIX)) return;
   // The address goes back to normal, so a reload keeps later edits.
   window.history.replaceState(null, "", window.location.pathname + window.location.search);
-  const { openDocument, notify } = useApp.getState();
+  const { openShared, notify } = useApp.getState();
   try {
-    openDocument(await decodeDocument(hash.slice(LINK_PREFIX.length)));
-    notify({ key: "opened" });
+    openShared(await decodeDocument(hash.slice(LINK_PREFIX.length)));
   } catch (error) {
     notify(error instanceof DocumentError ? { key: error.reason, detail: error.detail } : { key: "syntax" });
   }
@@ -80,12 +96,16 @@ export function useDocumentSync() {
     };
 
     const boot = async () => {
-      if (!useApp.getState().ready) restore();
+      if (!useApp.getState().ready) {
+        savedKept = readKept();
+        useApp.setState({ kept: savedKept });
+        restore();
+      }
       await openLink();
       if (!active) return;
       useApp.setState({ ready: true });
       unsubscribe = useApp.subscribe((state, before) => {
-        if (state.scenario === before.scenario && state.recording === before.recording && state.view === before.view && state.loadout === before.loadout) return;
+        if (state.scenario === before.scenario && state.recording === before.recording && state.view === before.view && state.loadout === before.loadout && state.kept === before.kept) return;
         clearTimeout(timer);
         timer = setTimeout(save, 400);
       });

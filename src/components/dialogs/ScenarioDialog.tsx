@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useTranslations } from "use-intl";
 import { buildPreset, PRESET_IDS, type PresetId } from "@/engine/presets";
 import type { Scenario } from "@/engine/types";
+import { useLabels } from "@/lib/labels";
 import { useApp } from "@/store/app";
 import { centerOf } from "../map/geometry";
 import { SYMBOL_HEIGHT, SYMBOL_WIDTH } from "../map/symbols";
@@ -28,6 +29,8 @@ export function ScenarioButton({ name }: { name: string }) {
 function ScenarioDialog({ onClose }: { onClose: () => void }) {
   const t = useTranslations();
   const openPreset = useApp((s) => s.openPreset);
+  const kept = useApp((s) => s.kept);
+  const reopenKept = useApp((s) => s.reopenKept);
   const choose = (id: PresetId) => {
     openPreset(id);
     onClose();
@@ -55,12 +58,49 @@ function ScenarioDialog({ onClose }: { onClose: () => void }) {
           );
         })}
       </ul>
+      {kept.length > 0 && (
+        <section className="mt-8 border-t border-line pt-4">
+          <h3 className="heading">{t("scenarios.kept")}</h3>
+          <p className="mt-1 max-w-prose text-ink-2">{t("scenarios.keptIntro")}</p>
+          <ul className="mt-3 flex flex-wrap gap-3">
+            {kept.map((doc, i) => (
+              <li key={i}>
+                <button
+                  type="button"
+                  className="group w-52 text-left"
+                  onClick={() => {
+                    reopenKept(doc);
+                    onClose();
+                  }}
+                >
+                  <KeptNetwork scenario={doc.scenario} />
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </Modal>
+  );
+}
+
+function KeptNetwork({ scenario }: { scenario: Scenario }) {
+  const t = useTranslations("scenarios");
+  const { scenarioName } = useLabels(scenario);
+  return (
+    <>
+      <span className="block w-full border border-line bg-map group-hover:border-ink">
+        <Thumbnail scenario={scenario} />
+      </span>
+      <span className="mt-2 block truncate font-map text-lg leading-tight font-bold">{scenarioName}</span>
+      <span className="block text-xs text-ink-3">{t("nodes", { count: scenario.nodes.length })}</span>
+    </>
   );
 }
 
 /** The network drawn small: links, plain units and the target. */
 function Thumbnail({ scenario }: { scenario: Scenario }) {
+  if (scenario.nodes.length === 0) return <svg className="h-32 w-full" aria-hidden />;
   const xs = scenario.nodes.map((n) => n.x);
   const ys = scenario.nodes.map((n) => n.y);
   const [left, top] = [Math.min(...xs) - 60, Math.min(...ys) - 60];

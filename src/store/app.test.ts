@@ -1,4 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
+import { buildPreset } from "@/engine/presets";
+import { parseDocument, serializeDocument } from "@/engine/scenario";
 import { updateNode } from "@/lib/network-edit";
 import { useApp } from "./app";
 
@@ -45,5 +47,82 @@ describe("exercise kept by the app", () => {
     app().setLoadout("A");
     app().setView("report");
     expect(app().recording).toMatchObject({ loadout: "A", cursor: 7 });
+  });
+});
+
+describe("shared links", () => {
+  const link = (name: string) => ({ scenario: { ...buildPreset("shop"), name } });
+  const rename = (name: string) => app().edit((s) => ({ ...s, name }));
+  const keptNames = () => app().kept.map((k) => k.scenario.name);
+
+  beforeEach(() => useApp.setState(initial, true));
+
+  it("keep the network they replace and give it back", () => {
+    rename("Mine");
+    app().openShared(link("Link"));
+    expect(app().scenario.name).toBe("Link");
+    expect(app().notice?.key).toBe("openedKept");
+    expect(keptNames()).toEqual(["Mine"]);
+
+    app().reopenKept(app().notice!.kept!);
+    expect(app().scenario.name).toBe("Mine");
+    app().undo();
+    expect(app().scenario.name).toBe("Link");
+    expect(keptNames()).toEqual(["Mine"]);
+  });
+
+  it("do not push out own work, however many are opened", () => {
+    rename("Mine");
+    for (let i = 0; i < 9; i++) app().openShared(link(`Link ${i}`));
+    expect(keptNames()).toEqual(["Mine"]);
+  });
+
+  it("are kept as own work once they are changed", () => {
+    rename("Mine");
+    app().openShared(link("Link"));
+    rename("Link, changed");
+    app().openShared(link("Another"));
+    expect(keptNames()).toEqual(["Link, changed", "Mine"]);
+    app().reopenKept(app().kept[1]!);
+    expect(keptNames()).toEqual(["Link, changed", "Mine"]);
+  });
+
+  it("are kept once the user responds to the attack", () => {
+    app().openShared(link("Link"));
+    app().setView("exercise");
+    app().intervene({ type: "isolate", node: "ws1" });
+    app().openShared(link("Another"));
+    expect(keptNames()).toEqual(["Link"]);
+    expect(app().kept[0]!.exercise!.interventions).toHaveLength(1);
+  });
+
+  it("do not replace responses with a copy that has none", () => {
+    rename("Mine");
+    app().setView("exercise");
+    app().intervene({ type: "isolate", node: "ws1" });
+    app().openShared({ scenario: structuredClone(app().scenario) });
+    app().openShared(link("Link"));
+    expect(keptNames()).toEqual(["Mine"]);
+    expect(app().kept[0]!.exercise!.interventions).toHaveLength(1);
+  });
+
+  it("keep nothing when an untouched example was on screen", () => {
+    app().openShared(link("Link"));
+    expect(app().notice?.key).toBe("opened");
+    expect(keptNames()).toEqual([]);
+
+    // The same after a reload, which reads the keys in another order.
+    const { scenario } = parseDocument(serializeDocument({ scenario: buildPreset("agency") }));
+    useApp.setState({ scenario, shared: null });
+    app().openShared(link("Link"));
+    expect(keptNames()).toEqual([]);
+  });
+
+  it("to the network on screen leave it the user's own", () => {
+    rename("Mine");
+    app().openShared({ scenario: structuredClone(app().scenario) });
+    expect(keptNames()).toEqual([]);
+    app().openShared(link("Link"));
+    expect(keptNames()).toEqual(["Mine"]);
   });
 });

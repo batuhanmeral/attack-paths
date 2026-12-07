@@ -4,8 +4,7 @@ import { useRef } from "react";
 import { useTranslations } from "use-intl";
 import { MAX_JSON_BYTES } from "@/engine/codec";
 import { DocumentError, parseDocument, serializeDocument } from "@/engine/scenario";
-import { useApp } from "@/store/app";
-import { currentDocument } from "../useDocumentSync";
+import { documentOf, useApp } from "@/store/app";
 
 export function FileButtons() {
   const t = useTranslations("menu");
@@ -16,7 +15,7 @@ export function FileButtons() {
   const { undo, redo, openDocument, notify } = useApp.getState();
 
   const save = () => {
-    const url = URL.createObjectURL(new Blob([serializeDocument(currentDocument(true), true)], { type: "application/json" }));
+    const url = URL.createObjectURL(new Blob([serializeDocument(documentOf(useApp.getState()), true)], { type: "application/json" }));
     const link = document.createElement("a");
     link.href = url;
     link.download = "attack-paths.json";

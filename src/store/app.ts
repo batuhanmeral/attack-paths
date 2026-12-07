@@ -5,11 +5,12 @@ import { buildPreset, type PresetId } from "@/engine/presets";
 import { LIMITS, type Exercise, type SharedDocument } from "@/engine/scenario";
 import type { Intervention, LoadoutId, Placement, Scenario } from "@/engine/types";
 import { isCurrent, moveTo, moveToEnd, respond, startRecording, type Recording } from "@/lib/exercise";
+import { hasResponses, isChanged, keep, sameScenario } from "@/lib/kept";
 import { findProblem, removeItems } from "@/lib/network-edit";
 
 export type View = "build" | "exercise" | "analysis" | "report";
 export type Selection = { kind: "node" | "edge"; id: string } | null;
-export type Notice = { key: "imported" | "opened" | "copied" | "undone" | "applied" | "syntax" | "schema" | "size"; detail?: string };
+export type Notice = { key: "imported" | "opened" | "openedKept" | "copied" | "undone" | "applied" | "syntax" | "schema" | "size"; detail?: string; kept?: SharedDocument };
 
 const HISTORY = 100;
 /** Edits with the same tag inside this window become one undo step. */
@@ -31,6 +32,10 @@ interface AppState {
   parked: Partial<Record<LoadoutId, Recording>>;
   /** Goes up when another network is opened, so that the map can fit it. */
   opened: number;
+  /** The user's own networks that a shared link took the place of, newest first. */
+  kept: SharedDocument[];
+  /** What the last link brought. */
+  shared: SharedDocument | null;
   playing: boolean;
   speed: number;
   fog: boolean;
@@ -46,6 +51,10 @@ interface AppState {
   redo: () => void;
   openPreset: (id: PresetId) => void;
   openDocument: (doc: SharedDocument, options?: { view?: View; loadout?: LoadoutId; cursor?: number }) => void;
+  /** Opens what a link carries and keeps the user's own network. */
+  openShared: (doc: SharedDocument) => void;
+  /** The network stays in the list, so that undo cannot lose it. */
+  reopenKept: (doc: SharedDocument) => void;
   remove: (ids: readonly string[]) => void;
   togglePlacement: (placement: Placement) => void;
   setPlacements: (loadout: LoadoutId, placements: Placement[]) => void;
@@ -66,6 +75,15 @@ interface AppState {
 /** Puts the current exercise aside when another loadout takes its place. */
 const park = ({ recording, parked }: AppState, next: LoadoutId): AppState["parked"] =>
   recording && recording.loadout !== next ? { ...parked, [recording.loadout]: recording } : parked;
+
+export function documentOf({ scenario, recording }: Pick<AppState, "scenario" | "recording">, withExercise = true): SharedDocument {
+  if (!withExercise || !recording || !isCurrent(recording, scenario)) return { scenario };
+  const { loadout, seed, autopilot, interventions } = recording;
+  return { scenario, exercise: { loadout, seed, autopilot, interventions } };
+}
+
+/** Whether the network on screen is more than an unchanged copy of a shared one. */
+export const isOwn = (state: AppState) => state.shared === null || isChanged(documentOf(state), state.shared);
 
 export const randomSeed = () => crypto.getRandomValues(new Uint32Array(1))[0]! % 1_000_000;
 
@@ -94,6 +112,8 @@ export const useApp = create<AppState>()((set, get) => {
     recording: null,
     parked: {},
     opened: 0,
+    kept: [],
+    shared: null,
     playing: false,
     speed: 1,
     fog: false,
@@ -151,6 +171,21 @@ export const useApp = create<AppState>()((set, get) => {
       const view = options.view ?? (recording ? "exercise" : "build");
       set((s) => ({ view, loadout, recording, parked: {}, selection: null, playing: false, opened: s.opened + 1 }));
       if (view === "exercise" || view === "report") get().ensureRecording();
+    },
+    openShared: (doc) => {
+      const before = get();
+      const mine = documentOf(before);
+      // A link to one's own network replaces nothing, unless it lacks the responses.
+      const same = isOwn(before) && sameScenario(before.scenario, doc.scenario);
+      const kept = isOwn(before) && (!same || hasResponses(mine)) ? keep(before.kept, mine) : before.kept;
+      before.openDocument(doc);
+      set({ kept, shared: same ? null : doc });
+      before.notify(kept === before.kept ? { key: "opened" } : { key: "openedKept", kept: kept[0] });
+    },
+    reopenKept: (doc) => {
+      const before = get();
+      if (isOwn(before)) set({ kept: keep(before.kept, documentOf(before)) });
+      before.openDocument(doc, { view: "build" });
     },
     remove: (ids) => get().edit((s) => removeItems(s, ids)),
     togglePlacement: (placement) =>

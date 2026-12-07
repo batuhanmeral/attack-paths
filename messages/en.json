@@ -28,7 +28,9 @@
     "intro": "The scenario you choose replaces the current network. Undo brings the previous one back.",
     "nodes": "{count, plural, one {# node} other {# nodes}}",
     "budget": "{count} point budget",
-    "open": "Open this scenario"
+    "open": "Open this scenario",
+    "kept": "Your kept networks",
+    "keptIntro": "When you open a shared link, the network on screen is kept here. The last ten stay."
   },
   "preset": {
     "agency": { "name": "Design agency", "about": "A flat office network with one file server. Easy prey for an opportunist." },
@@ -433,7 +435,9 @@
     "copy": "Copy link",
     "copied": "Link copied.",
     "copyFailed": "Could not copy. Select the link and copy it by hand.",
-    "opened": "Opened the shared scenario."
+    "opened": "Opened the shared scenario.",
+    "openedKept": "Opened the shared scenario. Your own network was kept and is under Scenarios.",
+    "backToMine": "Back to my network"
   },
   "file": {
     "imported": "Scenario opened.",

@@ -28,7 +28,9 @@
     "intro": "Seçtiğin senaryo şu anki ağın yerine açılır. Geri al ile önceki ağa dönebilirsin.",
     "nodes": "{count} düğüm",
     "budget": "{count} puan bütçe",
-    "open": "Bu senaryoyu aç"
+    "open": "Bu senaryoyu aç",
+    "kept": "Saklanan ağların",
+    "keptIntro": "Paylaşılan bir linki açınca ekrandaki ağın burada saklanır. Son on ağ kalır."
   },
   "preset": {
     "agency": { "name": "Tasarım ajansı", "about": "Düz bir ofis ağı ve tek dosya sunucusu. Fırsatçı bir saldırgan için kolay hedef." },
@@ -433,7 +435,9 @@
     "copy": "Linki kopyala",
     "copied": "Link kopyalandı.",
     "copyFailed": "Kopyalanamadı. Linki seçip elle kopyala.",
-    "opened": "Paylaşılan senaryo açıldı."
+    "opened": "Paylaşılan senaryo açıldı.",
+    "openedKept": "Paylaşılan senaryo açıldı. Kendi ağın saklandı, Senaryolar penceresinde duruyor.",
+    "backToMine": "Kendi ağıma dön"
   },
   "file": {
     "imported": "Senaryo açıldı.",

@@ -4,8 +4,8 @@ import { useEffect, useState } from "react";
 import { useTranslations } from "use-intl";
 import { encodeDocument } from "@/engine/codec";
 import { isCurrent } from "@/lib/exercise";
-import { useApp } from "@/store/app";
-import { currentDocument, LINK_PREFIX } from "../useDocumentSync";
+import { documentOf, useApp } from "@/store/app";
+import { LINK_PREFIX } from "../useDocumentSync";
 import { Modal } from "./Modal";
 
 export function ShareButton() {
@@ -30,7 +30,7 @@ function ShareDialog({ onClose }: { onClose: () => void }) {
 
   useEffect(() => {
     let active = true;
-    void encodeDocument(currentDocument(withExercise)).then((text) => {
+    void encodeDocument(documentOf(useApp.getState(), withExercise)).then((text) => {
       if (active) setLink(`${window.location.origin}${window.location.pathname}${LINK_PREFIX}${text}`);
     });
     return () => {
