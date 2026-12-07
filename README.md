@@ -23,7 +23,7 @@ npm ci
 npm run dev      # http://localhost:3000
 ```
 
-`npm run build` writes a static site to `out/`, and `npm start` serves it locally. There is no backend, database or environment variable, so Vercel can deploy the repository without any settings.
+`npm run build` writes a static site to `out/`, and `npm start` serves it locally. There is no backend, database or environment variable, so Vercel can deploy the repository as it is; `vercel.json` only adds security headers. Both local servers answer only on this computer.
 
 ## Test it
 

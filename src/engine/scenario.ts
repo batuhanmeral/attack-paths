@@ -4,6 +4,9 @@ import { canPlace } from "./network";
 import { NODE_LABEL_KEYS, PRESET_IDS } from "./presets";
 import { DEFENSE_IDS, NODE_TYPES, ORG, PROFILE_IDS, type LoadoutId, type Scenario, type TimedIntervention } from "./types";
 
+// Zod would otherwise probe for eval, which the Content-Security-Policy blocks and reports.
+z.config({ jitless: true });
+
 export const LIMITS = {
   nodes: 60,
   edges: 160,
