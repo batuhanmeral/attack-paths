@@ -14,6 +14,14 @@ The interface is in Turkish at `/` and in English at `/en/`. It opens in a dark 
 - **Report**: a timeline, weak points, what each defense contributes and suggestions that fit the budget. It can be printed.
 - **Share**: a link holds the whole scenario, optionally with your exercise. JSON import and export work the same way.
 
+## Tech stack
+
+- Next.js 16 (static export), React 19 and TypeScript 6
+- Tailwind CSS 4 for styling and React Flow for the map
+- Zustand for state, Zod for checking imported data, use-intl for the two languages
+- Web Workers for the bulk simulations
+- Vitest and ESLint for tests and checks
+
 ## Run it
 
 Needs Node.js 22.12 or newer.
@@ -32,16 +40,15 @@ npm test         # engine, message and worker pool tests
 npm run check    # lint, types, tests and production build
 ```
 
-## Architecture decisions
+## Screenshots
 
-- **The engine is plain TypeScript.** `src/engine` does not import React or use browser UI, and lint rules forbid `Math.random` and the clock there. The interface, the worker and the tests all run the same code.
-- **Randomness is seeded and split.** The attacker, the outcome of each step, background noise and the SOC draw from separate streams. The same seed with the same responses gives the same result, and an extra false alarm does not change the attacker's luck.
-- **Every chance can be explained.** A chance is a base value times named factors, stored with the event. Comparing the same roll with and without a defense is what allows a sentence like "this step would have succeeded without the patch".
-- **Recordings are seed plus responses.** Sharing an exercise only needs those two. Rewinding uses snapshots, so it is instant.
-- **Monte Carlo runs in a pool of Web Workers** in small batches that can be merged in any order and cancelled. Both loadouts face the same seeds, which removes most of the noise from the comparison.
-- **Suggestions come from a greedy search**, not from a proof of the best plan. The report says so.
-- **Imported data is not trusted.** Links and files are checked against a schema with size limits before they are used. A scenario travels in the part of the link after `#`, which browsers do not send to the server.
-- **Static export with two root layouts** covers both languages without middleware.
+The end of an exercise: the attacker's steps, the path on the map and the alerts the SOC saw.
+
+![Exercise view with a breached network, the attacker's steps on the left and SOC alerts on the right](docs/screenshots/exercise.png)
+
+The same network attacked 2,000 times with each loadout.
+
+![Analysis view comparing the breach rate and other metrics of loadouts A and B](docs/screenshots/analysis.png)
 
 ## License
 
