@@ -91,7 +91,17 @@ export const sharedDocumentOf = (state: AppState, withExercise = true): SharedDo
   documentOf({ scenario: state.scenario, recording: withExercise ? chosenRecording(state) : null });
 
 /** Whether the network on screen is more than an unchanged copy of a shared one. */
-export const isOwn = (state: AppState) => state.shared === null || isChanged(documentOf(state), state.shared);
+export const isOwn = (state: AppState) => state.shared === null || workOf(state).some((doc) => isChanged(doc, state.shared!));
+
+/** Everything on screen, and the responses in the exercise of the other loadout, which a new network would clear. */
+function workOf(state: AppState): SharedDocument[] {
+  const { scenario, parked, recording } = state;
+  const others = Object.values(parked).filter((r) => r.loadout !== recording?.loadout);
+  return [documentOf(state), ...others.map((r) => documentOf({ scenario, recording: r })).filter(hasResponses)];
+}
+
+/** Keeps the work on screen first in the list. */
+const keepWork = (state: AppState) => workOf(state).reduceRight(keep, state.kept);
 
 export const randomSeed = () => crypto.getRandomValues(new Uint32Array(1))[0]! % 1_000_000;
 
@@ -182,17 +192,16 @@ export const useApp = create<AppState>()((set, get) => {
     },
     openShared: (doc) => {
       const before = get();
-      const mine = documentOf(before);
       // A link to one's own network replaces nothing, unless it lacks the responses.
       const same = isOwn(before) && sameScenario(before.scenario, doc.scenario);
-      const kept = isOwn(before) && (!same || hasResponses(mine)) ? keep(before.kept, mine) : before.kept;
+      const kept = isOwn(before) && (!same || workOf(before).some(hasResponses)) ? keepWork(before) : before.kept;
       before.openDocument(doc);
       set({ kept, shared: same ? null : doc });
       before.notify(kept === before.kept ? { key: "opened" } : { key: "openedKept", kept: kept[0] });
     },
     reopenKept: (doc) => {
       const before = get();
-      if (isOwn(before)) set({ kept: keep(before.kept, documentOf(before)) });
+      if (isOwn(before)) set({ kept: keepWork(before) });
       before.openDocument(doc, { view: "build" });
     },
     remove: (ids) => get().edit((s) => removeItems(s, ids)),

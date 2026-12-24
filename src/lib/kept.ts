@@ -14,10 +14,12 @@ const canonical = (value: unknown) =>
 
 export const sameScenario = (a: Scenario, b: Scenario) => a === b || canonical(a) === canonical(b);
 
+export const sameDocument = (a: SharedDocument, b: SharedDocument) => canonical(a) === canonical(b);
+
 export const hasResponses = ({ exercise }: SharedDocument) => (exercise?.interventions.length ?? 0) > 0;
 
 /** Whether nothing would be lost if only `doc` was left of the two. */
-const covers = (doc: SharedDocument, other: SharedDocument) =>
+export const covers = (doc: SharedDocument, other: SharedDocument) =>
   sameScenario(doc.scenario, other.scenario) && (!hasResponses(other) || canonical(doc.exercise) === canonical(other.exercise));
 
 /** Whether the user changed the network or responded to the attack since `original` was opened. */

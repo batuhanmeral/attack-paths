@@ -100,6 +100,16 @@ describe("shared links", () => {
     expect(keptNames()).toEqual(["Mine"]);
   });
 
+  it("keep the decisions of the loadout that is not on screen", () => {
+    app().openShared(link("Link"));
+    app().setView("exercise");
+    app().intervene({ type: "isolate", node: "ws1" });
+    app().setLoadout("B");
+    app().openShared(link("Another"));
+    expect(keptNames()).toEqual(["Link"]);
+    expect(app().kept[0]!.exercise).toMatchObject({ loadout: "A", interventions: [{}] });
+  });
+
   it("do not push out own work, however many are opened", () => {
     rename("Mine");
     for (let i = 0; i < 9; i++) app().openShared(link(`Link ${i}`));
