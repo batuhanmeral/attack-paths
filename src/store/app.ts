@@ -76,11 +76,19 @@ interface AppState {
 const park = ({ recording, parked }: AppState, next: LoadoutId): AppState["parked"] =>
   recording && recording.loadout !== next ? { ...parked, [recording.loadout]: recording } : parked;
 
-export function documentOf({ scenario, recording }: Pick<AppState, "scenario" | "recording">, withExercise = true): SharedDocument {
-  if (!withExercise || !recording || !isCurrent(recording, scenario)) return { scenario };
+export function documentOf({ scenario, recording }: Pick<AppState, "scenario" | "recording">): SharedDocument {
+  if (!recording || !isCurrent(recording, scenario)) return { scenario };
   const { loadout, seed, autopilot, interventions } = recording;
   return { scenario, exercise: { loadout, seed, autopilot, interventions } };
 }
+
+/** The exercise of the chosen loadout, on screen or put aside, if it still matches the network. */
+export const chosenRecording = ({ recording, parked, scenario, loadout }: Pick<AppState, "recording" | "parked" | "scenario" | "loadout">): Recording | null =>
+  [recording, parked[loadout]].find((r) => r?.loadout === loadout && isCurrent(r, scenario)) ?? null;
+
+/** What a link or a file carries. `documentOf` holds the last exercise instead, whichever loadout it belongs to. */
+export const sharedDocumentOf = (state: AppState, withExercise = true): SharedDocument =>
+  documentOf({ scenario: state.scenario, recording: withExercise ? chosenRecording(state) : null });
 
 /** Whether the network on screen is more than an unchanged copy of a shared one. */
 export const isOwn = (state: AppState) => state.shared === null || isChanged(documentOf(state), state.shared);
@@ -203,8 +211,8 @@ export const useApp = create<AppState>()((set, get) => {
     setPlacements: (loadout, placements) => get().edit((s) => ({ ...s, loadouts: { ...s.loadouts, [loadout]: placements } })),
 
     ensureRecording: () => {
-      const { recording, parked, scenario, loadout } = get();
-      const kept = [recording, parked[loadout]].find((r) => r?.loadout === loadout && isCurrent(r, scenario));
+      const { recording, scenario, loadout } = get();
+      const kept = chosenRecording(get());
       if (kept) {
         // Names and positions may have changed.
         set((s) => ({ recording: kept.scenario === scenario ? kept : { ...kept, scenario }, parked: park(s, loadout) }));

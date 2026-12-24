@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { buildPreset } from "@/engine/presets";
 import { parseDocument, serializeDocument } from "@/engine/scenario";
 import { updateNode } from "@/lib/network-edit";
-import { useApp } from "./app";
+import { documentOf, sharedDocumentOf, useApp } from "./app";
 
 const app = () => useApp.getState();
 const initial = useApp.getState();
@@ -47,6 +47,35 @@ describe("exercise kept by the app", () => {
     app().setLoadout("A");
     app().setView("report");
     expect(app().recording).toMatchObject({ loadout: "A", cursor: 7 });
+  });
+});
+
+describe("what is shared", () => {
+  beforeEach(() => {
+    useApp.setState(initial, true);
+    app().setView("exercise");
+    app().intervene({ type: "isolate", node: "ws1" });
+    app().setView("build");
+  });
+
+  it("is the exercise of the chosen loadout, never of the other one", () => {
+    expect(sharedDocumentOf(app()).exercise).toMatchObject({ loadout: "A", interventions: [{}] });
+    app().setLoadout("B");
+    expect(sharedDocumentOf(app())).toEqual({ scenario: app().scenario });
+    // The saved session still has it, or a reload would lose it.
+    expect(documentOf(app()).exercise).toMatchObject({ loadout: "A" });
+
+    app().setView("exercise");
+    expect(sharedDocumentOf(app()).exercise).toMatchObject({ loadout: "B", interventions: [] });
+    app().setView("build");
+    app().setLoadout("A");
+    expect(sharedDocumentOf(app()).exercise).toMatchObject({ loadout: "A", interventions: [{}] });
+  });
+
+  it("has no exercise when it is left out or no longer fits the network", () => {
+    expect(sharedDocumentOf(app(), false)).toEqual({ scenario: app().scenario });
+    app().setPlacements("A", []);
+    expect(sharedDocumentOf(app()).exercise).toBeUndefined();
   });
 });
 

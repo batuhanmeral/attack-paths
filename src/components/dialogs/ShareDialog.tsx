@@ -3,8 +3,7 @@
 import { useEffect, useState } from "react";
 import { useTranslations } from "use-intl";
 import { encodeDocument } from "@/engine/codec";
-import { isCurrent } from "@/lib/exercise";
-import { documentOf, useApp } from "@/store/app";
+import { chosenRecording, sharedDocumentOf, useApp } from "@/store/app";
 import { LINK_PREFIX } from "../useDocumentSync";
 import { Modal } from "./Modal";
 
@@ -23,14 +22,14 @@ export function ShareButton() {
 
 function ShareDialog({ onClose }: { onClose: () => void }) {
   const t = useTranslations("share");
-  const hasExercise = useApp((s) => s.recording !== null && isCurrent(s.recording, s.scenario));
+  const hasExercise = useApp((s) => chosenRecording(s) !== null);
   const [withExercise, setWithExercise] = useState(hasExercise);
   const [link, setLink] = useState("");
   const [result, setResult] = useState<"copied" | "copyFailed" | null>(null);
 
   useEffect(() => {
     let active = true;
-    void encodeDocument(documentOf(useApp.getState(), withExercise)).then((text) => {
+    void encodeDocument(sharedDocumentOf(useApp.getState(), withExercise)).then((text) => {
       if (active) setLink(`${window.location.origin}${window.location.pathname}${LINK_PREFIX}${text}`);
     });
     return () => {
