@@ -9,16 +9,18 @@ import {
   useReactFlow,
   useViewportStore,
   type Connection,
+  type CoordinateExtent,
   type EdgeChangeset,
   type NodeChangeset,
 } from "@xyflow/react";
 import { useEffect, useState, type DragEvent } from "react";
 import { useTranslations } from "use-intl";
 import { territories } from "@/engine/network";
+import { LIMITS } from "@/engine/scenario";
 import { NODE_TYPES, type NodeType } from "@/engine/types";
 import { currentFrame } from "@/lib/exercise";
 import { useLabels } from "@/lib/labels";
-import { canConnect, connect } from "@/lib/network-edit";
+import { canConnect, connect, moveNodes } from "@/lib/network-edit";
 import { stancesOf } from "@/lib/stance";
 import { useApp } from "@/store/app";
 import { LinkEdge, type LinkEdgeType } from "./LinkEdge";
@@ -33,6 +35,11 @@ const edgeTypes = { link: LinkEdge };
 /** Drag-and-drop payload type of the node palette. */
 export const NODE_MIME = "application/x-attack-paths-node";
 
+/** The map ends where nodes have to stop, with room for a symbol at the edge. */
+const EXTENT: CoordinateExtent = [
+  [-LIMITS.coordinate - 200, -LIMITS.coordinate - 200],
+  [LIMITS.coordinate + 200, LIMITS.coordinate + 200],
+];
 const FIT = { padding: "6%", maxZoom: 1.25 } as const;
 
 export function NetworkMap() {
@@ -117,10 +124,7 @@ export function NetworkMap() {
       return;
     }
     setDragged({});
-    const changed = scenario.nodes.some((n) => next[n.id] && (next[n.id]!.x !== n.x || next[n.id]!.y !== n.y));
-    if (changed && editable) {
-      edit((s) => ({ ...s, nodes: s.nodes.map((n) => ({ ...n, ...next[n.id] })) }), "move");
-    }
+    if (editable) edit((s) => moveNodes(s, next), "move");
   };
 
   const onEdgesChange = (changes: EdgeChangeset<LinkEdgeType>) => {
@@ -170,6 +174,7 @@ export function NetworkMap() {
         fitViewOptions={FIT}
         minZoom={0.25}
         maxZoom={2}
+        translateExtent={EXTENT}
         className={connecting ? "connecting" : ""}
         aria-label={t("map.label")}
         attributionPosition="bottom-right"

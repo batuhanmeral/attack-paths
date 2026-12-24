@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { buildPreset } from "@/engine/presets";
 import { LIMITS, parseDocument, serializeDocument } from "@/engine/scenario";
 import type { Scenario } from "@/engine/types";
-import { addNode, canConnect, connect, findProblem, removeItems, updateNode } from "./network-edit";
+import { addNode, canConnect, connect, findProblem, moveNodes, removeItems, updateNode } from "./network-edit";
 
 const shop = buildPreset("shop");
 const valid = (scenario: Scenario) => expect(() => parseDocument(serializeDocument({ scenario }))).not.toThrow();
@@ -45,6 +45,27 @@ describe("network edits", () => {
     }
     expect(s.nodes).toHaveLength(LIMITS.nodes);
     valid(s);
+  });
+
+  it("keeps nodes inside the area that can be saved", () => {
+    const max = LIMITS.coordinate;
+    const added = addNode(shop, "workstation", "", max + 500, -max - 500)!;
+    expect(added.scenario.nodes.at(-1)).toMatchObject({ x: max, y: -max });
+    valid(added.scenario);
+
+    const updated = updateNode(shop, "db", { x: -max - 1 });
+    expect(updated.nodes.find((n) => n.id === "db")!.x).toBe(-max);
+    valid(updated);
+
+    const moved = moveNodes(shop, { db: { x: 10, y: max + 1 }, web: { x: -max - 1, y: 20 } });
+    expect(moved.nodes.find((n) => n.id === "db")).toMatchObject({ x: 10, y: max });
+    expect(moved.nodes.find((n) => n.id === "web")).toMatchObject({ x: -max, y: 20 });
+    valid(moved);
+  });
+
+  it("changes nothing when a node is dropped where it was", () => {
+    const { x, y } = shop.nodes.find((n) => n.id === "db")!;
+    expect(moveNodes(shop, { db: { x, y } })).toBe(shop);
   });
 
   it("needs an internet node, for an insider too", () => {

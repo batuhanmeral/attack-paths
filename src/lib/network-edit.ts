@@ -18,6 +18,9 @@ function prune(scenario: Scenario): Scenario {
   return { ...scenario, loadouts: { A: keep(scenario.loadouts.A), B: keep(scenario.loadouts.B) } };
 }
 
+/** The saved format has a limit too: a node outside it would make the network impossible to open again. */
+const inside = (value: number) => Math.max(-LIMITS.coordinate, Math.min(LIMITS.coordinate, value));
+
 export const canBeTarget = (type: NodeType) => type !== "internet" && !NODES[type].passThrough;
 
 export function canAddNode(scenario: Scenario, type: NodeType): boolean {
@@ -31,15 +34,29 @@ export function addNode(scenario: Scenario, type: NodeType, label: string, x: nu
     id: freeId(scenario, "n"),
     type,
     label: label.slice(0, LIMITS.label),
-    x: Math.round(x),
-    y: Math.round(y),
+    x: inside(Math.round(x)),
+    y: inside(Math.round(y)),
     crown: canBeTarget(type) && type === "database" && !scenario.nodes.some((n) => n.crown),
   };
   return { scenario: { ...scenario, nodes: [...scenario.nodes, node] }, id: node.id };
 }
 
 export function updateNode(scenario: Scenario, id: string, change: Partial<Omit<NetNode, "id" | "type">>): Scenario {
-  return { ...scenario, nodes: scenario.nodes.map((n) => (n.id === id ? { ...n, ...change } : n)) };
+  const update = (n: NetNode): NetNode => {
+    const next = { ...n, ...change };
+    return { ...next, x: inside(next.x), y: inside(next.y) };
+  };
+  return { ...scenario, nodes: scenario.nodes.map((n) => (n.id === id ? update(n) : n)) };
+}
+
+export function moveNodes(scenario: Scenario, positions: Record<string, { x: number; y: number }>): Scenario {
+  const nodes = scenario.nodes.map((n) => {
+    const to = positions[n.id];
+    if (!to) return n;
+    const [x, y] = [inside(to.x), inside(to.y)];
+    return x === n.x && y === n.y ? n : { ...n, x, y };
+  });
+  return nodes.some((n, i) => n !== scenario.nodes[i]) ? { ...scenario, nodes } : scenario;
 }
 
 export function removeItems(scenario: Scenario, ids: readonly string[]): Scenario {
