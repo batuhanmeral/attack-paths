@@ -1,6 +1,6 @@
 # Attack Paths
 
-An attack path and defense simulator, in Turkish and English. Build a company network, spend a limited budget on defenses, then watch a simulated attacker work through it and see which defense made the difference, and why.
+Build a company network, spend a limited budget on defenses, then watch a simulated attacker work through it and see which defense made the difference, and why. In Turkish and English.
 
 ![Exercise view with a breached network, the attacker's steps on the left and SOC alerts on the right](docs/screenshots/exercise.png)
 
