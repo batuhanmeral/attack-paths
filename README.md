@@ -2,6 +2,8 @@
 
 Build a company network, spend a limited budget on defenses, then watch a simulated attacker work through it and see which defense made the difference, and why. In Turkish and English.
 
+**[Open the live application](https://attack-paths-batuhanmeral.vercel.app)**
+
 ![Exercise view with a breached network, the attacker's steps on the left and SOC alerts on the right](docs/screenshots/exercise.png)
 
 > All probabilities are teaching assumptions, not measured data. The attacks are abstract: technique names come from MITRE ATT&CK, and the project contains no exploit, payload or network scan.
